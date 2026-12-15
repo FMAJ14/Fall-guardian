@@ -1,12 +1,11 @@
-# Digital Guardian — dashboard for the self-trained model
+# Digital Guardian – dashboard for the self-trained model
 
-Uses `model/fall_cnn.onnx` (a copy of the model in CPIT499).
+Uses `model/fall_cnn.onnx`, our own CNN trained from scratch (no YOLO or other pretrained model).
 
 ## Run
 
 ```bash
-cd ~/Desktop/Test
-source .venv/bin/activate
+pip install -r requirements.txt
 python run.py
 ```
 
@@ -25,3 +24,9 @@ people count, priority, ignore zones or bystander check. Privacy mode pixelates.
 
 `clips.mode: both` in config.yaml saves real camera footage as well as the
 pixelated version. Use `privacy` to save only pixelated footage.
+
+## Model training
+
+- `FallGuardian_train_model.ipynb` – training notebook (Google Colab, free GPU)
+- `add_normal_images.py` – adds normal (no fall) images so the model doesn't learn "always fall"
+- `training_curves.png`, `confusion_matrix.png` – training progress and test results
