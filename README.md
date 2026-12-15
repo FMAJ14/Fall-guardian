@@ -1,4 +1,4 @@
-# Digital Guardian – dashboard for the self-trained model
+# Fall Guardian – dashboard for the self-trained model
 
 Uses `model/fall_cnn.onnx`, our own CNN trained from scratch (no YOLO or other pretrained model).
 
