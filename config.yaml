@@ -1,0 +1,55 @@
+# =============================================================================
+# Digital Guardian — dashboard for the self-trained FallCNN
+# =============================================================================
+# ${NAME} is replaced by the environment variable NAME.
+
+system:
+  model: model/fall_cnn.onnx   # paths are relative to this file's folder
+  model_meta: model/fall_cnn.json
+  process_fps: 10              # model runs at most this often per camera
+  data_dir: data               # SQLite DB + event clips
+  stream_jpeg_quality: 70
+
+web:
+  host: 0.0.0.0                # reachable from other devices on your network
+  port: 8001                   # 8001 so it can run beside the old dashboard
+
+clips:
+  enabled: true
+  mode: both                   # privacy = pixelated only | video | both
+  pre_sec: 10
+  post_sec: 10
+  fps: 10
+
+alerts:
+  console: true
+  telegram:
+    enabled: false
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+  escalate_after_sec: 120      # re-alert if nobody acknowledges a fall (0 = off)
+  camera_offline_alert: true
+  camera_offline_after_sec: 10
+
+# Same numbers as FallGuardian3.0.py. Can be overridden per camera.
+detection:
+  fall_threshold: 0.60
+  recover_threshold: 0.40
+  smoothing: 0.30
+  confirm_sec: 5
+  recovery_sec: 2
+
+cameras:
+  - id: cam1
+    name: Built-in camera
+    location: Lab — desk
+    source: 0                  # webcam index · rtsp://… · video file
+    mirror: false
+    privacy: true
+
+  - id: cam2
+    name: iPhone
+    location: Lab — corner
+    source: 1
+    mirror: false
+    privacy: true
