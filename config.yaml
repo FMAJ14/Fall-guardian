@@ -1,0 +1,88 @@
+# =============================================================================
+# Digital Guardian v3 — configuration
+# =============================================================================
+# ${NAME} is replaced by the environment variable NAME (keeps secrets out of
+# this file). Anything you leave out falls back to the defaults shown here.
+
+system:
+  model: yolo11n-pose.pt      # n = laptop/CPU · s / m = more accurate, needs a GPU
+  tracker: bytetrack.yaml     # or botsort.yaml (better re-identification, slower)
+  device: null                # null = auto · "0" = first GPU · "cpu" · "mps" (Apple)
+  imgsz: 640                  # 960 helps with people far from the camera
+  detection_conf: 0.40
+  process_fps: 10             # pose runs at most this often per camera (10 is plenty)
+  data_dir: data              # SQLite DB + event clips
+  stream_jpeg_quality: 70
+
+web:
+  host: 0.0.0.0               # reachable from other devices on your network
+  port: 8000
+
+clips:
+  enabled: true
+  mode: both
+  pre_sec: 10                 # seconds kept from BEFORE the alarm
+  post_sec: 10                # seconds recorded AFTER the alarm
+  fps: 10
+
+alerts:
+  console: true
+  telegram:
+    enabled: false            # see README → "Telegram alerts"
+    bot_token: ${TELEGRAM_BOT_TOKEN}
+    chat_id: ${TELEGRAM_CHAT_ID}
+  escalate_after_sec: 120     # re-alert if nobody acknowledges a fall (0 = off)
+  camera_offline_alert: true
+  camera_offline_after_sec: 10
+
+# Global detection thresholds. Any of these can be overridden per camera.
+detection:
+  torso_angle_deg: 60         # torso tilt from vertical counted as "lying"
+  box_aspect_ratio: 1.0       # box wider than tall
+  head_hip_ratio: 0.20        # head close to hip height
+  stasis_motion_threshold: 0.30   # body-sizes per second counted as "still"
+  drop_distance: 0.30         # hips fall ≥ 30% of body height within…
+  drop_window_sec: 1.0        # …this time → a "fall movement"
+  confirm_with_drop_sec: 5    # alarm after this long when a fall movement or bystanders were seen
+  confirm_without_drop_sec: 15  # alarm after this long otherwise
+  recovery_sec: 1.5
+
+cameras:
+  - id: cam1
+    name: Built-in camera
+    location: Lab — desk
+    source: 0
+    mirror: true
+    privacy: true
+    ignore_zones: []
+
+  - id: cam2
+    name: iPhone
+    location: Lab — corner
+    source: 1
+    mirror: false
+    privacy: true
+
+  # A second webcam / iPhone (Continuity Camera). Shows as "offline" if absent.
+  # - id: cam2
+  #   name: External camera
+  #   location: Lab — door
+  #   source: 1
+  #   privacy: true
+
+  # An IP / CCTV camera:
+  # - id: mall-gate-a
+  #   name: Gate A entrance
+  #   location: Ground floor, Gate A
+  #   source: rtsp://user:pass@192.168.1.50:554/stream1
+  #   detection:              # per-camera overrides
+  #     confirm_without_drop_sec: 20
+  #   ignore_zones:
+  #     - [[0.05, 0.70], [0.30, 0.70], [0.30, 0.95], [0.05, 0.95]]   # bench
+
+  # A recorded video, played in real time and looped — great for demos:
+  # - id: demo
+  #   name: Demo footage
+  #   location: Recorded clip
+  #   source: videos/fall-01.mp4
+  #   loop: true

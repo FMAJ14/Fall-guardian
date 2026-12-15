@@ -1,3 +1,8 @@
-ultralytics
-opencv-python
-numpy
+ultralytics>=8.3
+lap>=0.5.12        # tracker dependency (Ultralytics only auto-installs it when online)
+opencv-python>=4.8
+numpy>=1.24
+flask>=3.0
+pyyaml>=6.0
+requests>=2.31
+pytest>=7.0
